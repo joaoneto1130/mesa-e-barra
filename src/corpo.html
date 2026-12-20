@@ -1,0 +1,186 @@
+
+<div class="app" id="app">
+  <header class="appbar" id="appbar">
+    <div class="appbar-in gutter">
+      <div class="ttl">
+        <p class="date" id="dateLine"></p>
+        <h1 id="scrTitle">Hoje</h1>
+      </div>
+      <div class="bar-actions">
+        <button class="editbtn" id="editBtn" type="button" aria-pressed="false">Editar</button>
+        <button class="pchip" id="pchip" type="button" aria-label="Perfis"><span class="av" id="pAv">E</span><span class="nm" id="pName">Exemplo</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="scroll gutter" id="scroll">
+    <section id="hoje">
+      <div id="hojeBanners"></div>
+      <div class="card">
+        <div class="fuel">
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="prg" id="ringPrg" cx="60" cy="60" r="52"/></svg>
+            <div class="ring-c"><b id="kcalNow">0</b><span id="kcalOf"></span></div>
+          </div>
+          <div id="macros"></div>
+        </div>
+        <p class="fuel-foot" id="kcalLeft"></p>
+      </div>
+      <button class="offplan" type="button" data-act="offPlan"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M7 6.5h4M17 3c-2.2 1.8-2.6 6.2 0 8.5V21"/></svg></span><span><b>Comi algo fora do plano</b><small>O assistente ajusta o resto do dia.</small></span></button>
+      <div class="grid2">
+        <div class="card">
+          <div class="l">Peso</div>
+          <div class="v" id="weightVal"></div>
+          <div class="d" id="weightSub"></div>
+          <div class="push"><button class="btn soft small" type="button" id="weighBtn2">Registrar</button></div>
+        </div>
+        <div class="card">
+          <div class="l">Água</div>
+          <div class="v" id="waterTxt"></div>
+          <div class="bar"><i id="waterBar" style="background:var(--carb)"></i></div>
+          <div class="push">
+            <button class="btn soft small" type="button" id="subWater" aria-label="Tirar 250 ml" style="flex:0 0 40px; padding:6px 0">−</button>
+            <button class="btn soft small" type="button" id="addWater">+250 ml</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="todayLift"></div>
+      <div id="habitsCard"></div>
+      <div id="journalCard"></div>
+      <div class="card">
+        <h2>Seu dia <span class="sub" id="agendaSub"></span></h2>
+        <ol class="agenda" id="agenda"></ol>
+        <div id="agendaAdd"></div>
+      </div>
+      <div style="text-align:center">
+        <button class="btn link" type="button" id="resetDay">Limpar as marcações do dia</button>
+      </div>
+    </section>
+
+    <section id="dieta" hidden>
+      <div class="seg" role="tablist" aria-label="Dieta">
+        <button type="button" role="tab" aria-selected="true" data-seg="cardapio">Cardápio</button>
+        <button type="button" role="tab" aria-selected="false" data-seg="compras">Compras</button>
+      </div>
+      <div id="cardapio">
+        <div id="dietBanner"></div>
+        <div class="card" id="metaCard"></div>
+        <div id="mealList"></div>
+        <div id="mealAdd"></div>
+      </div>
+      <div id="compras" hidden>
+        <div class="card">
+          <h2>Lista da semana <span class="sub" id="shopCount"></span></h2>
+          <ul class="shop" id="shop"></ul>
+          <button class="btn soft block" type="button" data-act="shareShop" style="margin-top:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 8L12 3.5 16.5 8M5 13.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-5.5"/></svg>Compartilhar lista</button>
+        </div>
+        <div id="shopAdd"></div>
+      </div>
+    </section>
+
+    <section id="treino" hidden>
+      <div class="chips" id="week" aria-label="Dias da semana"></div>
+      <div class="card" id="ficha"></div>
+      <div class="card">
+        <h2>Progressão</h2>
+        <p class="note">Bateu o topo da faixa de reps em todas as séries? Sobe 2,5 kg nos exercícios de membros superiores ou 5 kg nos de inferiores na semana seguinte. No peso do corpo, some 2 repetições ou deixe a variação mais difícil. Falhou duas semanas seguidas: mantém e prioriza o sono.</p>
+      </div>
+    </section>
+
+    <section id="progresso" hidden>
+      <div class="card">
+        <h2>Peso <span class="sub" id="chartSub"></span></h2>
+        <div class="chart" id="chart"></div>
+        <p class="note" id="chartNote" style="margin-top:8px"></p>
+        <button class="btn soft block" type="button" id="weighBtn">Registrar peso de hoje</button>
+      </div>
+      <div class="card">
+        <h2>Constância <span class="sub">um quadrado por dia, de segunda a domingo</span></h2>
+        <div class="adh" id="adh"></div>
+        <ul class="adh-key">
+          <li><i style="background:var(--accent)"></i>Cumprido</li>
+          <li><i style="box-shadow:inset 0 0 0 2px var(--warn)"></i>Não cumprido</li>
+          <li><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Hoje</li>
+          <li><i style="box-shadow:inset 0 0 0 1px var(--line)"></i>Sem treino ou fora do período</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2 id="loadsTitle">Cargas</h2>
+        <ul class="loads" id="loads"></ul>
+      </div>
+      <div id="measureCard"></div>
+      <div id="weeklyCard"></div>
+    </section>
+
+    <section id="assistente" hidden>
+      <div class="card" id="agentIntro"></div>
+      <div class="chat" id="chatLog"></div>
+      <div class="suggest" id="suggest"></div>
+    </section>
+
+    <p class="foot" id="footNote"></p>
+  </main>
+
+  <div class="timer" id="timer" hidden role="status" aria-live="polite">
+    <div><div class="tl" id="timerLbl">Descanso</div><div class="tv" id="timerVal">2:00</div></div>
+    <button type="button" id="timerAdd">+30 s</button>
+    <button type="button" id="timerSkip">Pular</button>
+    <div class="tb"><i id="timerBar"></i></div>
+  </div>
+
+  <form class="composer gutter" id="composer" hidden>
+    <textarea class="inp" id="msg" rows="1" placeholder="Ex.: vou comer pizza no jantar hoje" aria-label="Mensagem para o assistente"></textarea>
+    <button class="btn" type="submit" id="sendBtn">Enviar</button>
+  </form>
+
+  <nav class="tabbar" aria-label="Seções">
+    <div class="tabbar-in gutter" role="tablist">
+      <button class="tab" role="tab" data-tab="hoje" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Hoje
+      </button>
+      <button class="tab" role="tab" data-tab="dieta" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="12" r="6.5"/><path d="M4 4v16M2.5 4v4.5a1.5 1.5 0 0 0 3 0V4"/></svg>Dieta
+      </button>
+      <button class="tab" role="tab" data-tab="treino" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19M5.5 8.5v7M8.5 6.5v11M15.5 6.5v11M18.5 8.5v7"/></svg>Treino
+      </button>
+      <button class="tab" role="tab" data-tab="progresso" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.5h18M5 15l4-5 4 3 6-7.5"/></svg>Progresso
+      </button>
+      <button class="tab" role="tab" data-tab="assistente" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>Assistente
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <div class="sheet-wrap" id="sheet" hidden>
+    <div class="sheet-bg" data-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" id="sheetBox">
+      <div class="sheet-grip"></div>
+      <div class="sheet-h gutter"><h2 id="sheetTitle"></h2><button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+      <div class="sheet-body gutter" id="sheetBody"></div>
+      <div class="sheet-f gutter" id="sheetFoot"></div>
+    </div>
+  </div>
+
+  <div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-label="Criar perfil">
+    <div class="onb-top gutter"><div class="dots" id="onbDots" aria-hidden="true"></div><button class="btn link" type="button" id="onbSkip">Ver um exemplo</button></div>
+    <div class="onb-body gutter" id="onbBody"></div>
+    <div class="onb-foot gutter"><button class="btn ghost" type="button" id="onbBack">Voltar</button><button class="btn" type="button" id="onbNext">Continuar</button></div>
+  </div>
+
+  <div class="wm" id="wm" hidden role="dialog" aria-modal="true" aria-label="Modo treino">
+    <div class="wm-top gutter">
+      <button class="icon-btn" type="button" id="wmClose" aria-label="Sair do modo treino"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+      <div class="wm-title"><b id="wmName">Treino</b><span id="wmClock">0 min</span></div>
+      <span class="pill" id="wmCount"></span>
+    </div>
+    <div class="wm-prog"><i id="wmBar"></i></div>
+    <div class="wm-body gutter" id="wmBody"></div>
+    <div class="wm-rest gutter" id="wmRest" hidden role="status" aria-live="polite"><span class="rv" id="wmRestVal">0:00</span><span class="rl" id="wmRestLbl">Descanso</span><button type="button" id="wmRestAdd">+30 s</button><button type="button" id="wmRestSkip">Pular</button></div>
+    <div class="wm-foot gutter"><button class="btn ghost nav" type="button" id="wmPrev" aria-label="Exercício anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="btn" type="button" id="wmDone">Concluir série</button><button class="btn ghost nav" type="button" id="wmNext" aria-label="Próximo exercício"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+  </div>
+</div>
+
