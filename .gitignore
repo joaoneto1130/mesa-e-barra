@@ -1,0 +1,15 @@
+# Dependencias
+node_modules/
+
+# Arquivos gerados pelos scripts de build
+dist/
+app/
+mobile/www/
+
+# Chave do Gemini e builds Android: nunca versionar
+mobile/chave-gemini.txt
+*.apk
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/local.properties
+.env*
