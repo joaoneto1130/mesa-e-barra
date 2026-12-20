@@ -1,0 +1,566 @@
+<title>Mesa e Barra v3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: visual da v1 (cartões, abas no topo, fonte do sistema) com os recursos da v2.
+     As cores de anilha (padrão IWF) aparecem só no desenho da barra montada. */
+  :root{
+    --bg:#f6f7f9; --surface:#ffffff; --line:#e3e6ea;
+    --fg:#1b1f24; --muted:#636c76;
+    --accent:#2f6f4e; --accent-soft:#e6f1ea;
+    --warn:#b4651a; --protein:#2f6f4e; --carb:#3a6ea5; --fat:#a8762c;
+    --pl-red:#c7362c; --pl-blue:#1e4fd6; --pl-yellow:#d3a000; --pl-green:#2c8a55; --pl-white:#ffffff; --pl-silver:#a7b0b8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14171a; --surface:#1d2125; --line:#2d3338;
+      --fg:#e8eaed; --muted:#9aa4ae;
+      --accent:#58b083; --accent-soft:#1f2f27;
+      --warn:#d79455; --protein:#58b083; --carb:#6fa3d8; --fat:#cfa158;
+      --pl-red:#ea6b5f; --pl-blue:#7393f7; --pl-yellow:#e9be31; --pl-green:#52b47f; --pl-white:#e8ecef; --pl-silver:#75818b;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14171a; --surface:#1d2125; --line:#2d3338;
+    --fg:#e8eaed; --muted:#9aa4ae;
+    --accent:#58b083; --accent-soft:#1f2f27;
+    --warn:#d79455; --protein:#58b083; --carb:#6fa3d8; --fat:#cfa158;
+    --pl-red:#ea6b5f; --pl-blue:#7393f7; --pl-yellow:#e9be31; --pl-green:#52b47f; --pl-white:#e8ecef; --pl-silver:#75818b;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px; line-height:1.5;
+  }
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .wrap{max-width:860px; margin:0 auto;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:20px 56px;}
+  header.top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  h1{font-size:20px; margin:0; letter-spacing:-.01em}
+  .today{color:var(--muted); font-size:13px; margin:0}
+  nav.tabs{display:flex; gap:6px; flex-wrap:wrap; margin:16px 0 20px; border-bottom:1px solid var(--line)}
+  nav.tabs button{
+    appearance:none; background:none; border:0; border-bottom:2px solid transparent;
+    color:var(--muted); font:inherit; font-size:14px; padding:8px 10px; cursor:pointer;
+  }
+  nav.tabs button[aria-selected="true"]{color:var(--accent); border-bottom-color:var(--accent); font-weight:600}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px}
+  h2{font-size:15px; margin:0 0 12px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap}
+  h2 span.sub{font-size:12px; color:var(--muted); font-weight:400}
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:14px}
+  .kpi{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 14px}
+  .kpi .v{font-size:22px; font-weight:650; font-variant-numeric:tabular-nums}
+  .kpi .l{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+  .kpi .s{font-size:12px; color:var(--muted); margin-top:6px}
+  .bar{height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:8px}
+  .bar i{display:block; height:100%; width:0; border-radius:99px; transition:width .3s}
+  .macros{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .macro .row{display:flex; justify-content:space-between; font-size:13px; font-variant-numeric:tabular-nums}
+  .macro .name{color:var(--muted)}
+  ul.list{list-style:none; margin:0; padding:0}
+  ul.list > li{border-top:1px solid var(--line); padding:10px 0; display:flex; gap:10px; align-items:flex-start}
+  ul.list > li:first-child{border-top:0}
+  input[type=checkbox]{width:18px; height:18px; margin:2px 0 0; accent-color:var(--accent); flex:none}
+  .item{min-width:0; flex:1}
+  .item .t{font-size:14px}
+  .item .d{font-size:12.5px; color:var(--muted)}
+  .kcal{font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .pill{display:inline-block; font-size:11.5px; padding:2px 8px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-weight:600}
+  .pill.rest{background:var(--line); color:var(--muted)}
+  .pill.done{background:var(--line); color:var(--fg)}
+  .note{font-size:12.5px; color:var(--muted); margin:0}
+  .btn{appearance:none; font:inherit; font-size:13px; font-weight:600; padding:6px 12px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+  .btn:hover{filter:brightness(1.08)}
+  footer{color:var(--muted); font-size:12px; text-align:center; margin-top:8px}
+
+  /* agenda do dia (da v2) */
+  .agenda{list-style:none; margin:0; padding:0}
+  .ev{display:grid; grid-template-columns:46px 24px minmax(0,1fr) auto; column-gap:8px}
+  .ev > *{padding-block:10px}
+  .ev time{font-size:13px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; line-height:20px}
+  .rail{position:relative; display:flex; justify-content:center}
+  .rail::before{content:""; position:absolute; top:0; bottom:0; left:50%; width:2px; margin-left:-1px; background:var(--line)}
+  .ev:first-child .rail::before{top:18px}
+  .ev:last-child .rail::before{bottom:calc(100% - 18px)}
+  .rail input, .mk{position:relative; z-index:1}
+  .mk{flex:none}
+  .mk.study{width:12px; height:12px; margin-top:4px; border-radius:3px; border:2px solid var(--muted); background:var(--surface) repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 5px)}
+  .mk.lift{width:14px; height:14px; margin-top:3px; border-radius:3px; background:var(--accent)}
+  .mk.rest{width:12px; height:12px; margin-top:4px; border-radius:50%; border:2px solid var(--muted); background:var(--surface)}
+  .ev .t{display:block; font-size:14px; font-weight:600; line-height:20px}
+  .ev label.t{cursor:pointer}
+  .ev .d{font-size:12.5px; color:var(--muted); margin:0}
+  .ev .kcal{line-height:20px}
+  .ev.done .t, .ev.done .d{opacity:.5; text-decoration:line-through}
+  .ev-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px}
+  .ev.now > *{padding-block:0}
+  .ev.now time{color:var(--accent)}
+  .ev.now .mk{width:8px; height:8px; margin-top:6px; border-radius:50%; background:var(--accent)}
+  .now-line{display:flex; align-items:center; gap:8px; height:20px; font-size:12px; font-weight:600; color:var(--accent)}
+  .now-line::after{content:""; flex:1; height:2px; border-radius:2px; background:var(--accent)}
+
+  /* treino */
+  .week{display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px}
+  .day{appearance:none; font:inherit; color:inherit; text-align:left; cursor:pointer; border:1px solid var(--line); border-radius:8px; padding:10px; background:var(--surface)}
+  .day:disabled{cursor:default}
+  .day.now{border-color:var(--accent)}
+  .day[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent)}
+  .day .dn{display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
+  .day .dt{display:block; font-size:13.5px; margin:4px 0 8px}
+  .ex-n{flex:none; width:20px; font-weight:650; color:var(--muted); font-variant-numeric:tabular-nums}
+  .plate-row{display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; margin-top:8px}
+  .plate-row svg{width:140px; max-width:100%; height:auto; flex:none; display:block}
+  .plate-row p{margin:0; flex:1 1 150px; min-width:0; font-size:12.5px; color:var(--muted)}
+  .sets{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .set{appearance:none; width:36px; height:36px; border-radius:50%; border:1.5px solid var(--muted); background:var(--surface); color:var(--fg); font:inherit; font-size:13px; font-weight:600; cursor:pointer; font-variant-numeric:tabular-nums; transition:background .15s}
+  .set[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--surface)}
+
+  /* dieta */
+  .legend{display:flex; gap:6px 16px; flex-wrap:wrap; margin:0 0 6px; padding:0; list-style:none; font-size:12.5px; color:var(--muted)}
+  .legend li{display:flex; align-items:center; gap:6px}
+  .sw{width:10px; height:10px; border-radius:3px; display:inline-block}
+  .meal{padding-block:14px}
+  .meal + .meal{border-top:1px solid var(--line)}
+  .meal-h{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+  .meal-h .t{font-size:14px; font-weight:600}
+  .meal-h .t span{font-weight:400; color:var(--muted); font-size:12.5px; margin-left:6px}
+  .foods{list-style:none; margin:6px 0 0; padding:0}
+  .foods li{display:grid; grid-template-columns:72px minmax(0,1fr); gap:8px; padding-block:2px; font-size:13.5px}
+  .qty{font-weight:600; font-variant-numeric:tabular-nums}
+  .alt{display:block; font-size:12.5px; color:var(--muted)}
+  .split{display:flex; gap:2px; height:6px; margin-top:10px; border-radius:99px; overflow:hidden}
+  .split i{display:block; height:100%}
+  .split-l{margin:4px 0 0; font-size:12px; color:var(--muted)}
+  .total-row{border-top:1px solid var(--line); padding-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; font-size:13.5px}
+  .total-row strong{font-variant-numeric:tabular-nums}
+  .shop{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px}
+  .shop li{display:grid; grid-template-columns:18px 60px minmax(0,1fr); gap:10px; align-items:center; padding-block:7px; border-top:1px solid var(--line); font-size:13.5px}
+  .shop input{margin:0}
+  .shop input:checked ~ label, .shop input:checked ~ .qty{color:var(--muted); text-decoration:line-through}
+
+  /* progresso */
+  .chart svg{width:100%; max-width:100%; height:auto; display:block}
+  .chart text{font-size:12px; font-family:inherit}
+  .c-grid{stroke:var(--line); stroke-width:1}
+  .c-lbl{fill:var(--muted)}
+  .c-ink{fill:var(--fg); font-weight:600}
+  .c-goal{stroke:var(--accent); stroke-width:1.5; stroke-dasharray:4 4; opacity:.6}
+  .c-line{fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round}
+  .c-proj{fill:none; stroke:var(--accent); stroke-width:2; stroke-dasharray:2 5; stroke-linecap:round}
+  .c-dot{fill:var(--accent)}
+  .c-dot-end{fill:var(--surface); stroke:var(--accent); stroke-width:3}
+  .c-acc{fill:var(--accent); font-weight:600}
+  .adh{display:grid; grid-template-columns:80px minmax(0,1fr) 54px; gap:10px; align-items:center}
+  .adh .name{font-size:13px; color:var(--muted)}
+  .adh .val{font-size:13px; text-align:right; font-variant-numeric:tabular-nums}
+  .wks{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  .wk{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px}
+  .wk i{display:block; aspect-ratio:1; max-width:100%; border-radius:3px; background:var(--line)}
+  .wk i.ok{background:var(--accent)}
+  .wk i.miss{background:transparent; box-shadow:inset 0 0 0 2px var(--warn)}
+  .wk i.today{background:transparent; box-shadow:inset 0 0 0 2px var(--accent)}
+  .wk i.off, .wk i.future{background:transparent; box-shadow:inset 0 0 0 1px var(--line)}
+  .wk-labels{font-size:11.5px; color:var(--muted)}
+  .adh-key{display:flex; gap:6px 16px; flex-wrap:wrap; margin:14px 0 0; padding:0; list-style:none; font-size:12.5px; color:var(--muted)}
+  .adh-key li{display:flex; align-items:center; gap:6px}
+  .adh-key i{width:12px; height:12px; border-radius:3px; display:inline-block}
+
+  @media (max-width:460px){
+    .shop{grid-template-columns:1fr}
+    .adh{grid-template-columns:minmax(0,1fr) 54px}
+    .adh .name{grid-column:1 / -1; margin-bottom:-6px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Mesa e Barra</h1>
+    <p class="today">Quarta, 21 de outubro &middot; Semana 3 de 12</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="hoje">Hoje</button>
+    <button role="tab" aria-selected="false" data-tab="dieta">Dieta</button>
+    <button role="tab" aria-selected="false" data-tab="treino">Treino</button>
+    <button role="tab" aria-selected="false" data-tab="progresso">Progresso</button>
+  </nav>
+
+  <section id="hoje">
+    <div class="kpis">
+      <div class="kpi"><div class="l">Calorias</div><div class="v" id="kcal">0 / 2.300</div><div class="bar"><i id="kcalbar" style="background:var(--accent)"></i></div></div>
+      <div class="kpi"><div class="l">Treino</div><div class="v">Superior A</div><div class="bar"><i id="trbar" style="background:var(--carb)"></i></div><div class="s" id="trtxt">0 de 20 séries</div></div>
+      <div class="kpi"><div class="l">Peso</div><div class="v">78,4 kg</div><div class="s">-1,2 kg desde a semana 1</div></div>
+      <div class="kpi"><div class="l">Água</div><div class="v">1,8 / 3,0 L</div><div class="bar"><i style="width:60%;background:var(--carb)"></i></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Macros de hoje <span class="sub">meta 2.300 kcal &middot; 170 P / 240 C / 70 G</span></h2>
+      <div class="macros" id="macros"></div>
+    </div>
+
+    <div class="card">
+      <h2>Seu dia <span class="sub">marque cada refeição quando comer</span></h2>
+      <ol class="agenda" id="agenda"></ol>
+    </div>
+  </section>
+
+  <section id="dieta" hidden>
+    <div class="card">
+      <h2>Plano alimentar <span class="sub">2.300 kcal &middot; déficit de ~400 kcal</span></h2>
+      <ul class="legend">
+        <li><i class="sw" style="background:var(--protein)"></i>Proteína</li>
+        <li><i class="sw" style="background:var(--carb)"></i>Carboidrato</li>
+        <li><i class="sw" style="background:var(--fat)"></i>Gordura</li>
+      </ul>
+      <div id="mealList"></div>
+      <div class="total-row" id="dayTotal"></div>
+    </div>
+    <div class="card">
+      <h2>Lista de compras da semana <span class="sub">rende os 7 dias do plano</span></h2>
+      <ul class="shop" id="shop"></ul>
+    </div>
+  </section>
+
+  <section id="treino" hidden>
+    <div class="card">
+      <h2>Semana de treino <span class="sub">4 dias &middot; superior/inferior &middot; toque num dia para ver a ficha</span></h2>
+      <div class="week" id="week"></div>
+    </div>
+    <div class="card" id="ficha"></div>
+    <div class="card">
+      <h2>Progressão</h2>
+      <p class="note">Bateu o topo da faixa de reps em todas as séries? Sobe 2,5 kg nos exercícios de membros superiores ou 5 kg nos de inferiores na semana seguinte. Falhou duas semanas seguidas na mesma carga: mantém a carga e prioriza o sono.</p>
+    </div>
+  </section>
+
+  <section id="progresso" hidden>
+    <div class="card">
+      <h2>Peso &middot; 12 semanas <span class="sub">meta 74 kg</span></h2>
+      <div class="chart" id="chart"></div>
+      <p class="note">No ritmo atual, de 0,6 kg por semana, você chega a 74 kg perto da semana 10. Média semanal, pesagem em jejum.</p>
+    </div>
+    <div class="card">
+      <h2>Constância <span class="sub">um quadrado por dia, de segunda a domingo</span></h2>
+      <div class="adh" id="adh"></div>
+      <ul class="adh-key">
+        <li><i style="background:var(--accent)"></i>Cumprido</li>
+        <li><i style="box-shadow:inset 0 0 0 2px var(--warn)"></i>Falhou</li>
+        <li><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Hoje</li>
+        <li><i style="box-shadow:inset 0 0 0 1px var(--line)"></i>Sem treino ou ainda não chegou</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Cargas que subiram</h2>
+      <ul class="list">
+        <li><div class="item"><div class="t">Supino reto</div><div class="d">50 kg &rarr; 57,5 kg</div></div><span class="kcal">+15%</span></li>
+        <li><div class="item"><div class="t">Agachamento livre</div><div class="d">70 kg &rarr; 80 kg</div></div><span class="kcal">+14%</span></li>
+        <li><div class="item"><div class="t">Remada curvada</div><div class="d">45 kg &rarr; 50 kg</div></div><span class="kcal">+11%</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Versão 3: visual da v1 com recursos da v2 &middot; dados de exemplo para testar a interface.</footer>
+</div>
+
+<script>
+const fmt=n=>n.toLocaleString("pt-BR");
+const meta={kcal:2300,p:170,c:240,g:70};
+
+const meals=[
+  {id:"cafe",h:"07:30",t:"Café da manhã",sum:"Aveia, banana, whey e leite desnatado",kcal:520,p:38,c:68,g:9,done:true,
+   foods:[["60 g","aveia em flocos"],["1","banana prata"],["30 g","whey","ou 200 g de iogurte grego com 1 colher de mel"],["200 ml","leite desnatado"]]},
+  {id:"almoco",h:"12:30",t:"Almoço",sum:"Arroz, frango grelhado, brócolis e azeite",kcal:640,p:45,c:72,g:17,done:true,
+   foods:[["150 g","arroz branco cozido","ou 180 g de batata-doce"],["120 g","peito de frango grelhado","ou 130 g de tilápia, ou 150 g de patinho moído"],["100 g","brócolis no vapor"],["1 c. chá","azeite"]]},
+  {id:"pre",h:"16:00",t:"Pré-treino",sum:"Pão integral, ovos mexidos e café",kcal:330,p:19,c:30,g:14,
+   foods:[["2 fatias","pão integral"],["2","ovos mexidos"],["1 xíc.","café sem açúcar"]]},
+  {id:"jantar",h:"20:00",t:"Jantar",sum:"Batata-doce, tilápia e salada",kcal:560,p:42,c:58,g:16,
+   foods:[["180 g","batata-doce cozida"],["130 g","tilápia grelhada"],["à vontade","salada de folhas"],["1 c. chá","azeite"]]},
+  {id:"ceia",h:"22:30",t:"Ceia",sum:"Iogurte grego e castanhas",kcal:250,p:26,c:12,g:14,
+   foods:[["200 g","iogurte grego natural"],["20 g","castanha-do-pará"]]}
+];
+
+const blocks=[
+  {h:"08:30",type:"study",t:"TCC: revisão do capítulo 2",d:"Até 11h30, na biblioteca.",side:"3 h"},
+  {h:"14:00",type:"study",t:"TCC: escrever a metodologia",d:"Até 15h30. Reunião de orientação na sexta.",side:"1h30"},
+  {h:"16:45",type:"lift",t:"Treino superior A",d:"6 exercícios, cerca de 55 min.",side:"1 h"},
+  {h:"23:30",type:"rest",t:"Dormir",d:"Meta de 7 h de sono, acordar às 6h45.",side:""}
+];
+
+const sessions={
+  infA:{name:"Inferior A",dur:"cerca de 55 min",ex:[
+    {n:"Agachamento livre",s:4,r:"5–8",kg:80,bar:true,rest:"2 min"},
+    {n:"Levantamento terra romeno",s:3,r:"8–10",kg:70,bar:true,rest:"2 min"},
+    {n:"Leg press",s:3,r:"10–12",load:"140 kg",rest:"90 s"},
+    {n:"Cadeira flexora",s:3,r:"12–15",load:"40 kg",rest:"60 s"},
+    {n:"Panturrilha em pé",s:4,r:"15–20",load:"60 kg",rest:"60 s"},
+    {n:"Prancha",s:3,r:"45 s",load:"peso do corpo",rest:"45 s"}]},
+  supA:{name:"Superior A",dur:"cerca de 55 min",ex:[
+    {n:"Supino reto com barra",s:4,r:"6–8",kg:57.5,bar:true,rest:"2 min"},
+    {n:"Remada curvada com barra",s:4,r:"8–10",kg:50,bar:true,rest:"2 min"},
+    {n:"Desenvolvimento com halteres",s:3,r:"8–10",load:"18 kg cada",rest:"90 s"},
+    {n:"Puxada alta",s:3,r:"10–12",load:"55 kg",rest:"90 s"},
+    {n:"Rosca direta",s:3,r:"10–12",load:"barra W com 14 kg",rest:"60 s"},
+    {n:"Tríceps na corda",s:3,r:"12–15",load:"25 kg",rest:"60 s"}]},
+  infB:{name:"Inferior B",dur:"cerca de 50 min",ex:[
+    {n:"Levantamento terra",s:3,r:"4–6",kg:100,bar:true,rest:"3 min"},
+    {n:"Afundo búlgaro",s:3,r:"8–10",load:"14 kg cada",rest:"90 s"},
+    {n:"Elevação pélvica com barra",s:3,r:"10–12",kg:80,bar:true,rest:"90 s"},
+    {n:"Cadeira extensora",s:3,r:"12–15",load:"45 kg",rest:"60 s"},
+    {n:"Panturrilha sentado",s:4,r:"15–20",load:"35 kg",rest:"60 s"}]},
+  supB:{name:"Superior B",dur:"cerca de 55 min",ex:[
+    {n:"Desenvolvimento militar com barra",s:4,r:"6–8",kg:35,bar:true,rest:"2 min"},
+    {n:"Barra fixa",s:4,r:"6–8",load:"peso do corpo",rest:"2 min"},
+    {n:"Supino inclinado com halteres",s:3,r:"8–10",load:"22 kg cada",rest:"90 s"},
+    {n:"Remada baixa",s:3,r:"10–12",load:"60 kg",rest:"90 s"},
+    {n:"Elevação lateral",s:3,r:"12–15",load:"8 kg cada",rest:"60 s"},
+    {n:"Rosca martelo",s:3,r:"10–12",load:"12 kg cada",rest:"60 s"}]}
+};
+
+const week=[
+  {d:"Seg",t:"Inferior A",key:"infA",st:"done"},
+  {d:"Ter",t:"Caminhada 40 min",key:null,st:"done"},
+  {d:"Qua",t:"Superior A",key:"supA",st:"today"},
+  {d:"Qui",t:"Descanso",key:null,st:"rest"},
+  {d:"Sex",t:"Inferior B",key:"infB",st:""},
+  {d:"Sáb",t:"Superior B",key:"supB",st:""},
+  {d:"Dom",t:"Descanso",key:null,st:"rest"}
+];
+
+const shop=[["1,5 kg","peito de frango"],["1 kg","tilápia"],["30","ovos"],["1 kg","arroz"],["1,3 kg","batata-doce"],["500 g","aveia em flocos"],["2 kg","brócolis e abobrinha"],["7","bananas prata"],["1,4 kg","iogurte grego natural"],["150 g","castanha-do-pará"]];
+
+let current="supA";
+const setsDone={};
+
+function toMin(h){const [a,b]=h.split(":").map(Number);return a*60+b;}
+function sum(list){return list.reduce((a,m)=>({kcal:a.kcal+m.kcal,p:a.p+m.p,c:a.c+m.c,g:a.g+m.g}),{kcal:0,p:0,c:0,g:0});}
+const pct=(v,m)=>Math.min(100,v/m*100)+"%";
+
+/* hoje */
+function renderFuel(){
+  const s=sum(meals.filter(m=>m.done));
+  document.getElementById("kcal").textContent=fmt(s.kcal)+" / "+fmt(meta.kcal);
+  document.getElementById("kcalbar").style.width=pct(s.kcal,meta.kcal);
+  const rows=[["Proteína",s.p,meta.p,"--protein"],["Carboidrato",s.c,meta.c,"--carb"],["Gordura",s.g,meta.g,"--fat"]];
+  const box=document.getElementById("macros");
+  if(!box.children.length){
+    box.innerHTML=rows.map(r=>'<div class="macro"><div class="row"><span class="name">'+r[0]+'</span><span></span></div><div class="bar"><i style="background:var('+r[3]+')"></i></div></div>').join("");
+  }
+  rows.forEach((r,i)=>{
+    const el=box.children[i];
+    el.querySelector(".row span:last-child").textContent=r[1]+" / "+r[2]+" g";
+    el.querySelector("i").style.width=pct(r[1],r[2]);
+  });
+}
+function nowRow(label){
+  const li=document.createElement("li");
+  li.className="ev now";
+  li.innerHTML='<time>'+label+'</time><span class="rail"><span class="mk"></span></span><div><span class="now-line">agora</span></div><span></span>';
+  return li;
+}
+function eventRow(it){
+  const li=document.createElement("li");
+  li.className="ev";
+  if(it.type==="meal"){
+    const m=it.m, id="ag-"+m.id;
+    li.classList.toggle("done",!!m.done);
+    li.innerHTML='<time>'+m.h+'</time><span class="rail"><input type="checkbox" id="'+id+'"'+(m.done?' checked':'')+' aria-describedby="'+id+'-d"></span>'
+      +'<div class="item"><label class="t" for="'+id+'">'+m.t+'</label><p class="d" id="'+id+'-d">'+m.sum+'</p></div>'
+      +'<span class="kcal">'+m.kcal+' kcal</span>';
+    li.querySelector("input").addEventListener("change",e=>{
+      m.done=e.target.checked;
+      li.classList.toggle("done",m.done);
+      renderFuel();
+    });
+  }else if(it.type==="lift"){
+    li.innerHTML='<time>'+it.h+'</time><span class="rail"><span class="mk lift"></span></span>'
+      +'<div class="item"><span class="t">'+it.t+'</span><p class="d">'+it.d+'</p>'
+      +'<div class="ev-actions"><button class="btn" type="button" id="openFicha">Abrir ficha</button><span class="kcal" id="liftCount"></span></div></div>'
+      +'<span class="kcal">'+it.side+'</span>';
+    li.querySelector("#openFicha").addEventListener("click",()=>{current="supA";renderWeek();renderFicha();show("treino");});
+  }else{
+    li.innerHTML='<time>'+it.h+'</time><span class="rail"><span class="mk '+it.type+'"></span></span>'
+      +'<div class="item"><span class="t">'+it.t+'</span><p class="d">'+it.d+'</p></div>'
+      +'<span class="kcal">'+it.side+'</span>';
+  }
+  return li;
+}
+function renderAgenda(){
+  const items=[...meals.map(m=>({h:m.h,type:"meal",m})),...blocks].sort((a,b)=>toMin(a.h)-toMin(b.h));
+  const d=new Date(), nm=d.getHours()*60+d.getMinutes();
+  const label=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  const ol=document.getElementById("agenda");
+  ol.innerHTML="";
+  let placed=false;
+  items.forEach(it=>{
+    if(!placed && toMin(it.h)>nm){ol.appendChild(nowRow(label));placed=true;}
+    ol.appendChild(eventRow(it));
+  });
+  if(!placed) ol.appendChild(nowRow(label));
+  updateLiftCount();
+}
+
+/* treino */
+const PLATES=[[25,"--pl-red",46,12],[20,"--pl-blue",46,11],[15,"--pl-yellow",46,10],[10,"--pl-green",46,9],[5,"--pl-white",32,7],[2.5,"--pl-red",26,6],[1.25,"--pl-silver",22,5]];
+function plateSvg(total){
+  let rem=(total-20)/2;
+  const used=[];
+  PLATES.forEach(p=>{while(rem>=p[0]-1e-6){used.push(p);rem-=p[0];}});
+  const cy=25;
+  let g='<rect x="0" y="'+(cy-3)+'" width="32" height="6" style="fill:var(--muted)"/>'
+       +'<rect x="30" y="'+(cy-9)+'" width="7" height="18" rx="1" style="fill:var(--muted)"/>'
+       +'<rect x="37" y="'+(cy-5)+'" width="113" height="10" style="fill:var(--pl-silver)"/>';
+  let x=39;
+  used.forEach(p=>{
+    g+='<rect x="'+x+'" y="'+(cy-p[2]/2)+'" width="'+p[3]+'" height="'+p[2]+'" rx="2" style="fill:var('+p[1]+');stroke:var(--fg);stroke-width:1"/>';
+    x+=p[3]+1;
+  });
+  return {
+    svg:'<svg viewBox="0 0 150 50" role="img" aria-label="Barra montada com '+fmt(total)+' kg">'+g+'</svg>',
+    text:'Barra de 20 kg + '+fmt((total-20)/2)+' kg de cada lado: '+used.map(p=>fmt(p[0])).join(" + ")
+  };
+}
+function key(s,i){return s+":"+i;}
+function sessionCount(s){
+  let done=0,total=0;
+  sessions[s].ex.forEach((e,i)=>{total+=e.s;done+=(setsDone[key(s,i)]||[]).filter(Boolean).length;});
+  return {done,total};
+}
+function updateLiftCount(){
+  const c=sessionCount("supA");
+  const txt=c.done+" de "+c.total+" séries";
+  const el=document.getElementById("liftCount");
+  if(el) el.textContent=txt+" feitas";
+  document.getElementById("trtxt").textContent=txt;
+  document.getElementById("trbar").style.width=pct(c.done,c.total);
+}
+function renderWeek(){
+  document.getElementById("week").innerHTML=week.map(w=>{
+    const rest=w.st==="rest";
+    const pill=w.st==="done"?'<span class="pill done">feito</span>':w.st==="today"?'<span class="pill">hoje</span>':rest?'<span class="pill rest">folga</span>':'<span class="pill">treino</span>';
+    return '<button type="button" class="day'+(w.st==="today"?' now':'')+'"'+(w.key?' data-key="'+w.key+'" aria-pressed="'+(w.key===current)+'"':' disabled')+'><span class="dn">'+w.d+'</span><span class="dt">'+w.t+'</span>'+pill+'</button>';
+  }).join("");
+  document.querySelectorAll(".day[data-key]").forEach(b=>b.addEventListener("click",()=>{current=b.dataset.key;renderWeek();renderFicha();}));
+}
+function renderFicha(){
+  const s=sessions[current];
+  const c=sessionCount(current);
+  const rows=s.ex.map((e,i)=>{
+    const load=e.bar?fmt(e.kg)+" kg":e.load;
+    const done=setsDone[key(current,i)]||[];
+    let plate="";
+    if(e.bar){const p=plateSvg(e.kg);plate='<div class="plate-row">'+p.svg+'<p>'+p.text+'</p></div>';}
+    let sets="";
+    for(let k=0;k<e.s;k++){
+      sets+='<button type="button" class="set" data-ex="'+i+'" data-set="'+k+'" aria-pressed="'+(!!done[k])+'" aria-label="'+e.n+', série '+(k+1)+' de '+e.s+'">'+(k+1)+'</button>';
+    }
+    return '<li><span class="ex-n">'+(i+1)+'</span><div class="item"><div class="t">'+e.n+'</div>'
+      +'<div class="d">'+e.s+' × '+e.r+(e.r.indexOf("s")>-1?'':' reps')+' &middot; '+load+' &middot; descanso '+e.rest+'</div>'
+      +plate+'<div class="sets">'+sets+'</div></div></li>';
+  }).join("");
+  document.getElementById("ficha").innerHTML=
+    '<h2>'+s.name+' <span class="sub">'+s.ex.length+' exercícios &middot; '+s.dur+' &middot; <b id="fichaCount">'+c.done+' / '+c.total+'</b> séries</span></h2>'
+    +'<ul class="list">'+rows+'</ul>';
+  document.querySelectorAll("#ficha .set").forEach(b=>b.addEventListener("click",()=>{
+    const k=key(current,+b.dataset.ex);
+    const arr=setsDone[k]||(setsDone[k]=[]);
+    arr[+b.dataset.set]=!arr[+b.dataset.set];
+    b.setAttribute("aria-pressed",String(!!arr[+b.dataset.set]));
+    const c2=sessionCount(current);
+    document.getElementById("fichaCount").textContent=c2.done+" / "+c2.total;
+    updateLiftCount();
+  }));
+}
+
+/* dieta */
+function renderDiet(){
+  document.getElementById("mealList").innerHTML=meals.map(m=>{
+    const kp=m.p*4,kc=m.c*4,kg=m.g*9;
+    return '<div class="meal"><div class="meal-h"><div class="t">'+m.t+'<span>'+m.h.replace(":","h")+'</span></div><span class="kcal">'+m.kcal+' kcal</span></div>'
+      +'<ul class="foods">'+m.foods.map(f=>'<li><span class="qty">'+f[0]+'</span><span>'+f[1]+(f[2]?'<span class="alt">'+f[2]+'</span>':'')+'</span></li>').join("")+'</ul>'
+      +'<div class="split" aria-hidden="true"><i style="flex:'+kp+';background:var(--protein)"></i><i style="flex:'+kc+';background:var(--carb)"></i><i style="flex:'+kg+';background:var(--fat)"></i></div>'
+      +'<p class="split-l">'+m.p+' g P &middot; '+m.c+' g C &middot; '+m.g+' g G</p></div>';
+  }).join("");
+  const s=sum(meals);
+  document.getElementById("dayTotal").innerHTML='<strong>Total do dia: '+fmt(s.kcal)+' kcal</strong><span class="kcal">'+s.p+' g P &middot; '+s.c+' g C &middot; '+s.g+' g G</span>';
+  document.getElementById("shop").innerHTML=shop.map((r,i)=>'<li><input type="checkbox" id="sh'+i+'"><span class="qty">'+r[0]+'</span><label for="sh'+i+'">'+r[1]+'</label></li>').join("");
+}
+
+/* progresso */
+function renderChart(){
+  const W=640,H=230,L=40,R=16,T=16,B=30,lo=73,hi=80;
+  const x=w=>L+(w-1)*(W-L-R)/11;
+  const y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const pts=[[1,79.6],[2,79.1],[3,78.4]];
+  const rate=(pts[0][1]-pts[2][1])/2;
+  const hitWeek=3+(pts[2][1]-74)/rate;
+  let g="";
+  [74,76,78,80].forEach(v=>{
+    g+='<line class="c-grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/>';
+    g+='<text class="c-lbl" x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+  });
+  [1,3,6,9,12].forEach(w=>{
+    g+='<text class="c-lbl" x="'+x(w)+'" y="'+(H-8)+'" text-anchor="middle">sem '+w+'</text>';
+  });
+  g+='<line class="c-goal" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(74)+'" y2="'+y(74)+'"/>';
+  g+='<text class="c-lbl" x="'+(W-R)+'" y="'+(y(74)-8)+'" text-anchor="end">meta 74 kg</text>';
+  g+='<line class="c-proj" x1="'+x(3)+'" y1="'+y(78.4)+'" x2="'+x(hitWeek)+'" y2="'+y(74)+'"/>';
+  g+='<text class="c-acc" x="'+(x(6.6)+6)+'" y="'+(y(76.3)-14)+'">ritmo atual</text>';
+  g+='<polyline class="c-line" points="'+pts.map(p=>x(p[0])+","+y(p[1])).join(" ")+'"/>';
+  pts.forEach((p,i)=>{
+    g+=i===pts.length-1
+      ?'<circle class="c-dot-end" cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="6"/>'
+      :'<circle class="c-dot" cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="4"/>';
+  });
+  g+='<text class="c-ink" x="'+x(3)+'" y="'+(y(78.4)-14)+'" text-anchor="middle">78,4 kg</text>';
+  document.getElementById("chart").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Peso médio: 79,6 kg na semana 1, 79,1 na semana 2 e 78,4 na semana 3. A projeção no ritmo atual cruza a meta de 74 kg perto da semana 10.">'+g+'</svg>';
+}
+function renderAdherence(){
+  const today=16, plan=[0,2,4,5];
+  const rows=[
+    {name:"Dieta",miss:[5,12],planned:()=>true},
+    {name:"Treino",miss:[11],planned:i=>plan.includes(i%7)},
+    {name:"Sono 7 h",miss:[1,3,8,9,10,13],planned:()=>true}
+  ];
+  let html='<span class="name" aria-hidden="true"></span><div class="wks wk-labels"><span>sem 1</span><span>sem 2</span><span>sem 3</span></div><span></span>';
+  rows.forEach(r=>{
+    let ok=0,tot=0,cells="";
+    for(let i=0;i<21;i++){
+      let c;
+      if(i===today) c="today";
+      else if(i>today) c="future";
+      else if(!r.planned(i)) c="off";
+      else {tot++; if(r.miss.includes(i)) c="miss"; else {c="ok";ok++;}}
+      if(i%7===0) cells+=(i?'</div>':'')+'<div class="wk">';
+      cells+='<i class="'+c+'"></i>';
+    }
+    cells+='</div>';
+    html+='<span class="name">'+r.name+'</span><div class="wks" role="img" aria-label="'+r.name+': '+ok+' de '+tot+' dias cumpridos">'+cells+'</div><span class="val">'+ok+' / '+tot+'</span>';
+  });
+  document.getElementById("adh").innerHTML=html;
+}
+
+/* abas */
+const tabs=["hoje","dieta","treino","progresso"];
+function show(id){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===id)));
+  tabs.forEach(t=>{document.getElementById(t).hidden=t!==id;});
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));
+
+renderFuel();
+renderAgenda();
+renderWeek();
+renderFicha();
+renderDiet();
+renderChart();
+renderAdherence();
+const start=location.hash.slice(1);
+show(tabs.includes(start)?start:"hoje");
+</script>

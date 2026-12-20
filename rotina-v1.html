@@ -1,0 +1,475 @@
+<title>Rotina Base</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: app de coluna unica, barra de abas fixa no topo */
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --fg: #16181d;
+    --muted: #6b7280;
+    --line: #e3e5ea;
+    --accent: #2f6df6;
+    --accent-soft: #e8efff;
+    --good: #1a9d6a;
+    --warn: #d98324;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161a;
+      --surface: #1d2026;
+      --fg: #eceef2;
+      --muted: #9aa1ae;
+      --line: #2c3038;
+      --accent: #6b9bff;
+      --accent-soft: #23304d;
+      --good: #35c48c;
+      --warn: #e5a159;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161a;
+    --surface: #1d2026;
+    --fg: #eceef2;
+    --muted: #9aa1ae;
+    --line: #2c3038;
+    --accent: #6b9bff;
+    --accent-soft: #23304d;
+    --good: #35c48c;
+    --warn: #e5a159;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: var(--surface);
+  }
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 48px;
+  }
+  header.app {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 9;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .head-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 14px 0;
+  }
+  .brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand h1 { font-size: 19px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+  .brand .date { color: var(--muted); font-size: 13px; }
+  nav.tabs { display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; }
+  nav.tabs button {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 500;
+    padding: 8px 10px 10px;
+    white-space: nowrap;
+  }
+  nav.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  nav.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  section.panel { padding-top: 20px; display: grid; gap: 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  .card h2 .sub { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+  .kcal { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .kcal .big { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kcal .big span { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .macro .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .macro .val { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { background: var(--line); border-radius: 99px; height: 6px; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .bar.c i { background: var(--warn); }
+  .bar.f i { background: var(--good); }
+  ul.meals { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ul.meals li {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  ul.meals li.done { background: var(--accent-soft); }
+  ul.meals input[type="checkbox"] { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+  .meal-body { min-width: 0; flex: 1; }
+  .meal-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .meal-top strong { font-weight: 600; }
+  .meal-top .time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .meal-items { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    font-size: 12px;
+    padding: 2px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  th, td { border-bottom: 1px solid var(--line); padding: 9px 10px 9px 0; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  td.num, th.num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+  .pill { border-radius: 99px; display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 9px; }
+  .pill.a { background: var(--accent-soft); color: var(--accent); }
+  .pill.b { background: var(--line); color: var(--muted); }
+  .week { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+  .day { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .day.today { border-color: var(--accent); }
+  .day .dow { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .day .what { font-weight: 600; font-size: 14px; margin-top: 2px; }
+  .water { display: flex; gap: 6px; flex-wrap: wrap; }
+  .water button {
+    appearance: none;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+    height: 34px;
+    width: 26px;
+  }
+  .water button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+  .note { color: var(--muted); font-size: 13px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .stat { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .stat small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  svg.spark { display: block; width: 100%; height: 72px; max-width: 100%; margin-top: 8px; }
+  @media (prefers-reduced-motion: no-preference) {
+    ul.meals li { transition: background 0.15s ease; }
+  }
+</style>
+
+<header class="app">
+  <div class="head-inner">
+    <div class="brand">
+      <h1>Rotina Base</h1>
+      <div class="date">Ter&ccedil;a, 21 de outubro &middot; Semana 3 de 12</div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="hoje">Hoje</button>
+      <button role="tab" aria-selected="false" data-tab="dieta">Dieta</button>
+      <button role="tab" aria-selected="false" data-tab="treino">Treino</button>
+      <button role="tab" aria-selected="false" data-tab="progresso">Progresso</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="panel" id="tab-hoje">
+    <div class="card">
+      <h2>Calorias de hoje <span class="sub">meta 2.100 kcal</span></h2>
+      <div class="kcal">
+        <div class="big" id="kcal-eaten">1.510 <span>kcal consumidas</span></div>
+        <div class="note" id="kcal-left">Restam 590 kcal</div>
+      </div>
+      <div class="bar" style="margin-top:12px"><i id="kcal-bar" style="width:72%"></i></div>
+      <div class="macros">
+        <div class="macro">
+          <div class="label">Prote&iacute;na</div>
+          <div class="val" id="v-p">108 / 165 g</div>
+          <div class="bar p"><i id="b-p" style="width:65%"></i></div>
+        </div>
+        <div class="macro">
+          <div class="label">Carboidrato</div>
+          <div class="val" id="v-c">174 / 215 g</div>
+          <div class="bar c"><i id="b-c" style="width:81%"></i></div>
+        </div>
+        <div class="macro">
+          <div class="label">Gordura</div>
+          <div class="val" id="v-f">39 / 62 g</div>
+          <div class="bar f"><i id="b-f" style="width:63%"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Refei&ccedil;&otilde;es <span class="sub">marque conforme come</span></h2>
+      <ul class="meals" id="meal-list"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Treino de hoje <span class="sub">Inferior A &middot; 52 min</span></h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Exerc&iacute;cio</th><th class="num">S&eacute;ries</th><th class="num">Reps</th><th class="num">Carga</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Agachamento livre</td><td class="num">4</td><td class="num">6-8</td><td class="num">70 kg</td></tr>
+            <tr><td>Terra romeno</td><td class="num">3</td><td class="num">8-10</td><td class="num">60 kg</td></tr>
+            <tr><td>Leg press 45&deg;</td><td class="num">3</td><td class="num">10-12</td><td class="num">130 kg</td></tr>
+            <tr><td>Cadeira flexora</td><td class="num">3</td><td class="num">12</td><td class="num">35 kg</td></tr>
+            <tr><td>Panturrilha em p&eacute;</td><td class="num">4</td><td class="num">15</td><td class="num">50 kg</td></tr>
+            <tr><td>Prancha abdominal</td><td class="num">3</td><td class="num">40 s</td><td class="num">peso livre</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin:12px 0 0">Descanso: 2 min nos compostos, 60 s nos isolados. RPE alvo 8.</p>
+    </div>
+
+    <div class="card">
+      <h2>&Aacute;gua <span class="sub">meta 3 L</span></h2>
+      <div class="water" id="water"></div>
+      <p class="note" style="margin:10px 0 0" id="water-count">0 de 12 copos</p>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-dieta" hidden>
+    <div class="card">
+      <h2>Plano alimentar <span class="sub">2.100 kcal &middot; d&eacute;ficit de 400 kcal</span></h2>
+      <p class="note" style="margin:0 0 12px">Base de 75 kg, 2,2 g de prote&iacute;na por quilo. Dias de treino levam +150 g de arroz no almo&ccedil;o.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Refei&ccedil;&atilde;o</th><th>Alimentos</th><th class="num">kcal</th><th class="num">P</th><th class="num">C</th><th class="num">G</th></tr>
+          </thead>
+          <tbody id="diet-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Substitui&ccedil;&otilde;es equivalentes</h2>
+        <table>
+          <tbody>
+            <tr><td>150 g frango</td><td class="num">160 g til&aacute;pia</td></tr>
+            <tr><td>100 g arroz cru</td><td class="num">400 g batata-doce</td></tr>
+            <tr><td>1 scoop whey</td><td class="num">200 g iogurte grego</td></tr>
+            <tr><td>30 g castanhas</td><td class="num">meio abacate</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Regras da semana</h2>
+        <ul style="margin:0; padding-left:18px" class="note">
+          <li>Refei&ccedil;&atilde;o livre no s&aacute;bado &agrave; noite, dentro de 1.000 kcal.</li>
+          <li>Caf&eacute; at&eacute; as 16h para n&atilde;o atrapalhar o sono nas noites de escrita.</li>
+          <li>Pesar no s&aacute;bado em jejum e comparar a m&eacute;dia da semana, nunca o dia isolado.</li>
+          <li>Se o peso cair mais de 1 kg por semana, somar 150 kcal em carboidrato.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-treino" hidden>
+    <div class="card">
+      <h2>Semana de treino <span class="sub">4 sess&otilde;es, divis&atilde;o superior e inferior</span></h2>
+      <div class="week" id="week"></div>
+    </div>
+    <div class="card">
+      <h2>Superior A <span class="sub">segunda &middot; 48 min</span></h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Exerc&iacute;cio</th><th class="num">S&eacute;ries</th><th class="num">Reps</th><th class="num">Carga</th></tr></thead>
+          <tbody>
+            <tr><td>Supino reto com barra</td><td class="num">4</td><td class="num">6-8</td><td class="num">60 kg</td></tr>
+            <tr><td>Remada curvada</td><td class="num">4</td><td class="num">8</td><td class="num">55 kg</td></tr>
+            <tr><td>Desenvolvimento halteres</td><td class="num">3</td><td class="num">10</td><td class="num">18 kg</td></tr>
+            <tr><td>Puxada alta</td><td class="num">3</td><td class="num">10-12</td><td class="num">50 kg</td></tr>
+            <tr><td>Rosca direta</td><td class="num">3</td><td class="num">12</td><td class="num">14 kg</td></tr>
+            <tr><td>Tr&iacute;ceps corda</td><td class="num">3</td><td class="num">12-15</td><td class="num">25 kg</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Progress&atilde;o de carga</h2>
+      <p class="note" style="margin:0">Fechou todas as s&eacute;ries no topo da faixa de reps com RPE 8 ou menos? Some 2,5 kg nos compostos e 1 kg nos isolados na semana seguinte. Duas semanas sem avan&ccedil;o no mesmo exerc&iacute;cio: reduza 10% da carga e volte subindo.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-progresso" hidden>
+    <div class="grid2">
+      <div class="card">
+        <h2>Peso</h2>
+        <div class="stat">74,2 kg <small>&minus;2,8 kg em 3 semanas</small></div>
+        <svg class="spark" viewBox="0 0 300 72" preserveAspectRatio="none" role="img" aria-label="Peso caindo de 77 kg para 74,2 kg em tres semanas">
+          <polyline fill="none" stroke="currentColor" stroke-width="2" points="4,10 52,18 100,22 148,34 196,40 244,52 296,58" style="color: var(--accent)"></polyline>
+        </svg>
+        <p class="note" style="margin:6px 0 0">77,0 &rarr; 74,2 kg</p>
+      </div>
+      <div class="card">
+        <h2>Ades&atilde;o</h2>
+        <div class="stat">86% <small>refei&ccedil;&otilde;es batidas</small></div>
+        <p class="note" style="margin:8px 0 0">18 de 21 dias dentro da meta de calorias. 11 de 12 treinos conclu&iacute;dos.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Cargas principais</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Exerc&iacute;cio</th><th class="num">Semana 1</th><th class="num">Semana 3</th><th class="num">Varia&ccedil;&atilde;o</th></tr></thead>
+          <tbody>
+            <tr><td>Agachamento</td><td class="num">60 kg</td><td class="num">70 kg</td><td class="num"><span class="pill a">+10 kg</span></td></tr>
+            <tr><td>Supino reto</td><td class="num">55 kg</td><td class="num">60 kg</td><td class="num"><span class="pill a">+5 kg</span></td></tr>
+            <tr><td>Remada curvada</td><td class="num">50 kg</td><td class="num">55 kg</td><td class="num"><span class="pill a">+5 kg</span></td></tr>
+            <tr><td>Terra romeno</td><td class="num">60 kg</td><td class="num">60 kg</td><td class="num"><span class="pill b">igual</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  var MEALS = [
+    { id: "m1", nome: "Café da manhã", hora: "07:30", itens: "3 ovos mexidos, 2 fatias de pão integral, 1 banana, café preto", kcal: 520, p: 28, c: 58, g: 18 },
+    { id: "m2", nome: "Almoço", hora: "12:30", itens: "150 g frango grelhado, 180 g arroz, feijão, salada com azeite", kcal: 680, p: 52, c: 78, g: 16 },
+    { id: "m3", nome: "Pré-treino", hora: "17:00", itens: "1 scoop whey, 1 maçã, 20 g aveia", kcal: 310, p: 28, c: 38, g: 5 },
+    { id: "m4", nome: "Jantar", hora: "20:30", itens: "160 g tilápia, 300 g batata-doce, brócolis", kcal: 480, p: 42, c: 52, g: 9 },
+    { id: "m5", nome: "Ceia", hora: "23:00", itens: "200 g iogurte grego, 15 g castanhas", kcal: 210, p: 20, c: 9, g: 12 }
+  ];
+  var META = { kcal: 2100, p: 165, c: 215, g: 62 };
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  var feitas = store.get("rb-meals", ["m1", "m2", "m3"]);
+  var copos = store.get("rb-water", 5);
+
+  function fmt(n) { return n.toLocaleString("pt-BR"); }
+
+  function renderMeals() {
+    var ul = document.getElementById("meal-list");
+    ul.innerHTML = "";
+    MEALS.forEach(function (m) {
+      var on = feitas.indexOf(m.id) > -1;
+      var li = document.createElement("li");
+      if (on) li.className = "done";
+      li.innerHTML =
+        '<input type="checkbox" id="chk-' + m.id + '"' + (on ? " checked" : "") + ' aria-label="' + m.nome + '">' +
+        '<div class="meal-body">' +
+          '<div class="meal-top"><strong>' + m.nome + '</strong><span class="time">' + m.hora + '</span></div>' +
+          '<div class="meal-items">' + m.itens + '</div>' +
+          '<div class="chips"><span class="chip">' + m.kcal + ' kcal</span><span class="chip">P ' + m.p + ' g</span><span class="chip">C ' + m.c + ' g</span><span class="chip">G ' + m.g + ' g</span></div>' +
+        '</div>';
+      li.querySelector("input").addEventListener("change", function (e) {
+        if (e.target.checked) { if (feitas.indexOf(m.id) < 0) feitas.push(m.id); }
+        else { feitas = feitas.filter(function (x) { return x !== m.id; }); }
+        store.set("rb-meals", feitas);
+        renderMeals();
+        renderTotals();
+      });
+      ul.appendChild(li);
+    });
+  }
+
+  function renderTotals() {
+    var t = { kcal: 0, p: 0, c: 0, g: 0 };
+    MEALS.forEach(function (m) {
+      if (feitas.indexOf(m.id) > -1) { t.kcal += m.kcal; t.p += m.p; t.c += m.c; t.g += m.g; }
+    });
+    document.getElementById("kcal-eaten").innerHTML = fmt(t.kcal) + ' <span>kcal consumidas</span>';
+    var resta = META.kcal - t.kcal;
+    document.getElementById("kcal-left").textContent = resta >= 0 ? "Restam " + fmt(resta) + " kcal" : fmt(-resta) + " kcal acima da meta";
+    function set(bar, val, metaV, label, unit) {
+      document.getElementById(bar).style.width = Math.min(100, Math.round(val / metaV * 100)) + "%";
+      if (label) document.getElementById(label).textContent = val + " / " + metaV + " " + unit;
+    }
+    set("kcal-bar", t.kcal, META.kcal);
+    set("b-p", t.p, META.p, "v-p", "g");
+    set("b-c", t.c, META.c, "v-c", "g");
+    set("b-f", t.g, META.g, "v-f", "g");
+  }
+
+  function renderDiet() {
+    var tb = document.getElementById("diet-table");
+    tb.innerHTML = "";
+    MEALS.forEach(function (m) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td><strong>' + m.nome + '</strong><br><span class="note">' + m.hora + '</span></td>' +
+        '<td class="note">' + m.itens + '</td>' +
+        '<td class="num">' + m.kcal + '</td><td class="num">' + m.p + '</td><td class="num">' + m.c + '</td><td class="num">' + m.g + '</td>';
+      tb.appendChild(tr);
+    });
+    var tot = MEALS.reduce(function (a, m) { return { kcal: a.kcal + m.kcal, p: a.p + m.p, c: a.c + m.c, g: a.g + m.g }; }, { kcal: 0, p: 0, c: 0, g: 0 });
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td colspan="2"><strong>Total do dia</strong></td><td class="num"><strong>' + fmt(tot.kcal) + '</strong></td><td class="num"><strong>' + tot.p + '</strong></td><td class="num"><strong>' + tot.c + '</strong></td><td class="num"><strong>' + tot.g + '</strong></td>';
+    tb.appendChild(tr);
+  }
+
+  var SEMANA = [
+    { dow: "Seg", o: "Superior A" }, { dow: "Ter", o: "Inferior A" }, { dow: "Qua", o: "Descanso" },
+    { dow: "Qui", o: "Superior B" }, { dow: "Sex", o: "Inferior B" }, { dow: "Sáb", o: "Caminhada 40 min" },
+    { dow: "Dom", o: "Descanso" }
+  ];
+  function renderWeek() {
+    var el = document.getElementById("week");
+    el.innerHTML = SEMANA.map(function (d, i) {
+      return '<div class="day' + (i === 1 ? " today" : "") + '"><div class="dow">' + d.dow + '</div><div class="what">' + d.o + '</div></div>';
+    }).join("");
+  }
+
+  function renderWater() {
+    var el = document.getElementById("water");
+    el.innerHTML = "";
+    for (var i = 1; i <= 12; i++) {
+      (function (n) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-pressed", n <= copos ? "true" : "false");
+        b.setAttribute("aria-label", "Copo " + n);
+        b.addEventListener("click", function () {
+          copos = (copos === n) ? n - 1 : n;
+          store.set("rb-water", copos);
+          renderWater();
+        });
+        el.appendChild(b);
+      })(i);
+    }
+    document.getElementById("water-count").textContent = copos + " de 12 copos de 250 ml · " + (copos * 0.25).toFixed(2).replace(".", ",") + " L";
+  }
+
+  document.querySelectorAll("nav.tabs button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("nav.tabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b === btn)); });
+      document.querySelectorAll("section.panel").forEach(function (p) { p.hidden = p.id !== "tab-" + btn.dataset.tab; });
+    });
+  });
+
+  renderMeals();
+  renderTotals();
+  renderDiet();
+  renderWeek();
+  renderWater();
+</script>
