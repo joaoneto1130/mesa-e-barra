@@ -1,0 +1,40 @@
+  /* boas-vindas e cadastro em etapas */
+  .onb{position:absolute; inset:0; z-index:45; background:var(--bg); display:flex; flex-direction:column}
+  .onb-top{flex:none; display:flex; justify-content:space-between; align-items:center; gap:12px; padding-block:14px 6px}
+  .dots{display:flex; gap:6px}
+  .dots i{width:8px; height:8px; border-radius:99px; background:var(--line); transition:width .2s}
+  .dots i.done{background:var(--accent-soft)}
+  .dots i.on{width:22px; background:var(--accent)}
+  .onb-body{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-block:8px 16px}
+  .onb-h{display:block; font-size:26px; line-height:1.15; letter-spacing:-.02em; margin:8px 0 10px; text-wrap:balance}
+  .onb-foot{flex:none; display:flex; gap:10px; padding-block:12px 14px; border-top:1px solid var(--line); background:var(--bg)}
+  .onb-foot .btn{flex:1}
+  .onb-hero{display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding-top:16px}
+  .onb-list{list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:14px}
+  .onb-list li{display:flex; gap:12px; align-items:flex-start; font-size:14.5px; color:var(--muted)}
+  .onb-list b{display:block; color:var(--fg)}
+  .onb-list .ic{flex:none; width:38px; height:38px; border-radius:12px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center}
+  .onb-list svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .err{color:var(--warn); font-size:13px; margin:0 0 12px; min-height:1em}
+  .target{background:var(--accent-soft); border-radius:12px; padding:12px 14px; font-size:14px; margin-bottom:14px}
+  .restbtn{appearance:none; min-height:44px; padding:0 14px; border-radius:99px; border:1.5px dashed var(--accent); background:transparent; color:var(--accent); font-weight:650; font-size:13.5px; cursor:pointer; font-variant-numeric:tabular-nums}
+  .restbtn:active{transform:scale(.96)}
+  .setup-list{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:14px; width:100%}
+  .setup-list li{display:flex; align-items:center; gap:12px; font-size:15px}
+  .setup-list li.wait{color:var(--muted)}
+  .setup-list .st{position:relative; width:22px; height:22px; border-radius:50%; flex:none; border:2.5px solid var(--line)}
+  .setup-list .st.doing{border-top-color:var(--accent); animation:spin .9s linear infinite}
+  .setup-list .st.done{background:var(--accent); border-color:var(--accent)}
+  .setup-list .st.done::after{content:""; position:absolute; left:6px; top:2px; width:5px; height:10px; border:solid var(--surface); border-width:0 2.5px 2.5px 0; transform:rotate(45deg)}
+  .setup-list .st.fail{border-color:var(--warn)}
+  .setup-list .st.fail::after{content:"!"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--warn); font-weight:800; font-size:12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sumlist{list-style:none; margin:6px 0 14px; padding:0; width:100%}
+  .sumlist li{display:flex; justify-content:space-between; gap:12px; padding-block:10px; border-top:1px solid var(--line); font-size:14px}
+  .sumlist li:first-child{border-top:0}
+  .sumlist span{color:var(--muted)}
+  .sumlist b{text-align:right; font-weight:600; min-width:0}
+  .rgroup{border:1px solid var(--line); border-radius:12px; padding:10px 12px 0; margin-bottom:8px}
+  .rgroup .field{margin-bottom:10px}
+  .rgroup .inp{min-height:40px; padding:6px 10px}
+

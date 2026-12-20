@@ -1,0 +1,30 @@
+  /* Layout: app de uma tela (barra de título, conteúdo com rolagem, abas no rodapé), moldura de celular no computador.
+     Visual da v4. Edição por gavetas que sobem do rodapé; assistente em conversa na quinta aba. */
+  :root{
+    --bg:#f3f5f7; --surface:#ffffff; --line:#e3e6ea; --outer:#dde1e6;
+    --fg:#1b1f24; --muted:#636c76;
+    --accent:#2f6f4e; --accent-soft:#e6f1ea;
+    --warn:#b4651a; --protein:#2f6f4e; --carb:#3a6ea5; --fat:#a8762c;
+    --shadow:rgba(16,24,32,.08);
+    --pl-red:#c7362c; --pl-blue:#1e4fd6; --pl-yellow:#d3a000; --pl-green:#2c8a55; --pl-white:#ffffff; --pl-silver:#a7b0b8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14171a; --surface:#1d2125; --line:#2d3338; --outer:#0b0d0f;
+      --fg:#e8eaed; --muted:#9aa4ae;
+      --accent:#58b083; --accent-soft:#1f2f27;
+      --warn:#d79455; --protein:#58b083; --carb:#6fa3d8; --fat:#cfa158;
+      --shadow:rgba(0,0,0,.45);
+      --pl-red:#ea6b5f; --pl-blue:#7393f7; --pl-yellow:#e9be31; --pl-green:#52b47f; --pl-white:#e8ecef; --pl-silver:#75818b;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14171a; --surface:#1d2125; --line:#2d3338; --outer:#0b0d0f;
+    --fg:#e8eaed; --muted:#9aa4ae;
+    --accent:#58b083; --accent-soft:#1f2f27;
+    --warn:#d79455; --protein:#58b083; --carb:#6fa3d8; --fat:#cfa158;
+    --shadow:rgba(0,0,0,.45);
+    --pl-red:#ea6b5f; --pl-blue:#7393f7; --pl-yellow:#e9be31; --pl-green:#52b47f; --pl-white:#e8ecef; --pl-silver:#75818b;
+    color-scheme:dark;
+  }

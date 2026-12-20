@@ -1,0 +1,32 @@
+  /* treino */
+  .chips{display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin:0 0 12px; padding-bottom:2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{appearance:none; flex:none; width:86px; scroll-snap-align:start; padding:10px 6px; border-radius:14px; border:1px solid var(--line); background:var(--surface); text-align:center; cursor:pointer}
+  .chip .dn{display:block; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600}
+  .chip .dt{display:block; font-size:13px; font-weight:650; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .chip .st{display:block; font-size:11px; color:var(--muted); margin-top:1px}
+  .chip.today{border-color:var(--accent)}
+  .chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--surface)}
+  .chip[aria-pressed="true"] .dn, .chip[aria-pressed="true"] .st{color:var(--surface); opacity:.85}
+  .exs{list-style:none; margin:0; padding:0}
+  .exs > li{display:flex; gap:10px; align-items:flex-start; padding-block:14px; border-top:1px solid var(--line)}
+  .exs > li:first-child{border-top:0; padding-top:4px}
+  .ex-n{flex:none; width:24px; height:24px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums}
+  .ex-n.cardio{background:color-mix(in srgb,var(--carb) 16%,var(--surface)); color:var(--carb)}
+  .item{min-width:0; flex:1}
+  .item .t{font-size:14.5px; font-weight:600}
+  .ex-edit{display:flex; gap:6px; margin-top:8px}
+  .plate-row{display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; margin-top:8px}
+  .plate-row svg{width:130px; max-width:100%; height:auto; flex:none; display:block}
+  .plate-row p{margin:0; flex:1 1 140px; min-width:0; font-size:12px; color:var(--muted)}
+  .sets{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .set{appearance:none; width:44px; height:44px; border-radius:50%; border:1.5px solid var(--muted); background:var(--surface); font-size:14px; font-weight:650; cursor:pointer; font-variant-numeric:tabular-nums; transition:background .15s}
+  .set[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--surface)}
+
+  .timer{flex:none; margin:0 12px 10px; padding:10px 12px 10px 14px; border-radius:16px; background:var(--fg); color:var(--bg); display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; align-items:center; box-shadow:0 8px 24px -8px var(--shadow)}
+  .timer .tl{font-size:12px; opacity:.8}
+  .timer .tv{font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1}
+  .timer .tb{grid-column:1 / -1; height:4px; border-radius:99px; background:color-mix(in srgb, var(--bg) 25%, transparent); overflow:hidden}
+  .timer .tb i{display:block; height:100%; background:var(--accent); width:100%}
+  .timer button{appearance:none; border:0; min-height:36px; padding:6px 12px; border-radius:10px; background:color-mix(in srgb, var(--bg) 16%, transparent); color:var(--bg); font-size:13px; font-weight:650; cursor:pointer}
+

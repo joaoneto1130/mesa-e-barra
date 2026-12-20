@@ -1,0 +1,41 @@
+  /* hoje */
+  .fuel{display:grid; grid-template-columns:116px minmax(0,1fr); gap:16px; align-items:center}
+  .ring{position:relative; width:116px; height:116px}
+  .ring svg{width:100%; height:100%; transform:rotate(-90deg)}
+  .ring .trk{fill:none; stroke:var(--line); stroke-width:10}
+  .ring .prg{fill:none; stroke:var(--accent); stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .5s}
+  .ring-c{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center}
+  .ring-c b{font-size:22px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums}
+  .ring-c span{font-size:11.5px; color:var(--muted)}
+  .macro + .macro{margin-top:10px}
+  .macro .row{display:flex; justify-content:space-between; gap:6px; font-size:13px; font-variant-numeric:tabular-nums}
+  .macro .name{color:var(--muted)}
+  .macro .bar{height:6px; margin-top:4px}
+  .fuel-foot{margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--muted)}
+
+  .agenda{list-style:none; margin:0; padding:0}
+  .ev{display:grid; grid-template-columns:44px 24px minmax(0,1fr) auto; column-gap:8px}
+  .ev > *{padding-block:10px}
+  .ev time{font-size:13px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; line-height:20px}
+  .rail{position:relative; display:flex; justify-content:center}
+  .rail::before{content:""; position:absolute; top:0; bottom:0; left:50%; width:2px; margin-left:-1px; background:var(--line)}
+  .ev:first-child .rail::before{top:18px}
+  .ev:last-child .rail::before{bottom:calc(100% - 18px)}
+  .rail input, .mk{position:relative; z-index:1}
+  .mk{flex:none}
+  .mk.study{width:12px; height:12px; margin-top:4px; border-radius:3px; border:2px solid var(--muted); background:var(--surface) repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 5px)}
+  .mk.work{width:12px; height:12px; margin-top:4px; border-radius:3px; background:var(--muted)}
+  .mk.lift{width:14px; height:14px; margin-top:3px; border-radius:3px; background:var(--accent)}
+  .mk.rest{width:12px; height:12px; margin-top:4px; border-radius:50%; border:2px solid var(--muted); background:var(--surface)}
+  .mk.other{width:8px; height:8px; margin-top:6px; border-radius:50%; background:var(--muted)}
+  .ev .t{display:block; font-size:14px; font-weight:600; line-height:20px}
+  .ev label.t{cursor:pointer}
+  .ev .d{margin:0}
+  .ev .kcal{line-height:20px; text-align:right}
+  .ev.done .t, .ev.done .d{opacity:.5; text-decoration:line-through}
+  .ev.now > *{padding-block:0}
+  .ev.now time{color:var(--accent)}
+  .ev.now .mk{width:8px; height:8px; margin-top:6px; border-radius:50%; background:var(--accent)}
+  .now-line{display:flex; align-items:center; gap:8px; height:20px; font-size:12px; font-weight:600; color:var(--accent)}
+  .now-line::after{content:""; flex:1; height:2px; border-radius:2px; background:var(--accent)}
+
